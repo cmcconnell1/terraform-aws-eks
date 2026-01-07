@@ -1,0 +1,5 @@
+# Production Environment Configuration
+# Copy this file to terraform.tfvars and customize for your environment
+
+# NEVER commit terraform.tfvars to version control
+# This example file shows the structure without sensitive values

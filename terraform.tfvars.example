@@ -1,0 +1,102 @@
+# Project Configuration
+project_name = "my-company"
+environment  = "prod"  # Options: dev, staging, prod
+aws_region   = "us-west-2"
+
+# Network Configuration
+vpc_cidr           = "10.0.0.0/16"
+availability_zones = ["us-west-2a", "us-west-2b", "us-west-2c"]
+
+# EKS Cluster Configuration
+kubernetes_version = "1.31"
+
+# API Endpoint Access
+# SECURITY: Restrict public access CIDRs in production
+cluster_endpoint_public_access       = true
+cluster_endpoint_private_access      = true
+cluster_endpoint_public_access_cidrs = ["0.0.0.0/0"]  # Change to your IP/CIDR
+
+# Karpenter Configuration
+enable_karpenter = true
+
+# Karpenter NodePools - Customize as needed
+karpenter_node_pools = {
+  general-purpose = {
+    instance_family      = ["t3", "t3a", "m6i", "m6a"]
+    instance_sizes       = ["medium", "large", "xlarge", "2xlarge"]
+    capacity_type        = ["spot", "on-demand"]
+    cpu_limits           = "100"
+    memory_limits        = "200Gi"
+    enable_consolidation = true
+  }
+  compute-optimized = {
+    instance_family      = ["c6i", "c6a", "c7i"]
+    instance_sizes       = ["large", "xlarge", "2xlarge", "4xlarge"]
+    capacity_type        = ["spot", "on-demand"]
+    cpu_limits           = "200"
+    memory_limits        = "400Gi"
+    enable_consolidation = true
+  }
+  memory-optimized = {
+    instance_family      = ["r6i", "r6a"]
+    instance_sizes       = ["large", "xlarge", "2xlarge"]
+    capacity_type        = ["on-demand"]
+    cpu_limits           = "100"
+    memory_limits        = "400Gi"
+    enable_consolidation = true
+  }
+}
+
+# System Managed Node Group (for critical system pods)
+system_node_group = {
+  instance_types = ["t3.medium"]
+  desired_size   = 2
+  min_size       = 2
+  max_size       = 3
+  disk_size      = 50
+}
+
+# GitOps Configuration
+# IMPORTANT: Update these with your actual GitOps repository details
+gitops_repo_url      = "https://github.com/YOUR_ORG/eks-gitops-config"
+gitops_repo_revision = "main"
+gitops_repo_path     = "bootstrap"
+
+# ArgoCD Configuration
+argocd_namespace = "argocd"
+
+# SECURITY: Store ArgoCD admin password in AWS Secrets Manager
+# Create a secret in Secrets Manager with the following format:
+# aws secretsmanager create-secret --name my-company-prod-argocd-admin \
+#   --secret-string '{"password":"YOUR_SECURE_PASSWORD"}'
+# argocd_admin_password_secret_arn = "arn:aws:secretsmanager:us-west-2:ACCOUNT_ID:secret:my-company-prod-argocd-admin-XXXXXX"
+
+# Observability Stack
+enable_prometheus = true
+enable_grafana    = true
+enable_loki       = true
+
+# Security & Policy
+enable_kyverno                  = true
+enable_external_secrets         = true
+enable_pod_security_standards   = true
+
+# Platform Add-ons
+enable_aws_load_balancer_controller = true
+enable_external_dns                 = true
+enable_cert_manager                 = true
+
+# External DNS Configuration
+# IMPORTANT: Update with your domain(s)
+external_dns_domain_filters = [
+  # "example.com",
+  # "apps.example.com"
+]
+
+# Additional Resource Tags
+tags = {
+  Owner       = "Platform Team"
+  CostCenter  = "Engineering"
+  Compliance  = "SOC2"
+  ManagedBy   = "Terraform"
+}
